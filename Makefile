@@ -198,6 +198,9 @@ docgen: ## Generate docs
 codegen: ## Auto generate files based on AWS APIs response
 	$(WITH_GOFLAGS) ./hack/codegen.sh
 
+nitro-sandbox-codegen: ## Regenerate the Nitro Sandbox instance type list from the EC2 User Guide (no AWS credentials needed)
+	$(WITH_GOFLAGS) go run hack/code/nitro_sandbox_gen/main.go --output pkg/providers/instancetype/offering/zz_generated.nitro_sandbox.go
+
 stable-release-pr: ## Generate PR for stable release
 	$(WITH_GOFLAGS) ./hack/release/stable-pr.sh
 
@@ -244,7 +247,7 @@ deploy-cfn: ## Deploys the cloudformation stack defined in the docs preview dire
 		--parameter-overrides "ClusterName=${CLUSTER_NAME}"
 
 
-.PHONY: help presubmit ci-test ci-non-test run test deflake e2etests e2etests-deflake benchmark coverage verify vulncheck licenses image apply install delete docgen codegen stable-release-pr snapshot release prepare-website toolchain issues website tidy download update-karpenter
+.PHONY: help presubmit ci-test ci-non-test run test deflake e2etests e2etests-deflake benchmark coverage verify vulncheck licenses image apply install delete docgen codegen nitro-sandbox-codegen stable-release-pr snapshot release prepare-website toolchain issues website tidy download update-karpenter
 
 define newline
 
