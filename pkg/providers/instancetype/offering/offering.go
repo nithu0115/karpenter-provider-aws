@@ -133,6 +133,7 @@ func NewDefaultProvider(
 			ZonalshiftProvider:          zonalshiftProvider,
 		},
 		&PlacementGroupResolver{},
+		&NitroSandboxResolver{},
 	}
 	p.resolvers = append(p.resolvers, additionalResolvers...)
 	return p
@@ -181,6 +182,13 @@ func (p *DefaultProvider) InjectOfferings(
 		reqs := it.Requirements
 		if pg != nil {
 			reqs = p.withPlacementGroup(it, pg)
+		}
+		// Mirror the Nitro Sandbox label onto the instance type so the scheduler can match the
+		// RuntimeClass nodeSelector before any offering is considered. Copy first: both
+		// it.Requirements and the placement group requirements are shared.
+		if nitroSandboxValue, ok := NitroSandboxLabelValue(nodeClass, info); ok {
+			reqs = scheduling.NewRequirements(reqs.Values()...)
+			reqs.Add(scheduling.NewRequirement(v1.LabelNitroSandbox, corev1.NodeSelectorOpIn, nitroSandboxValue))
 		}
 		its = append(its, &cloudprovider.InstanceType{
 			Name:                   it.Name,

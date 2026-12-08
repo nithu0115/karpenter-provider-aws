@@ -51,6 +51,12 @@ instanceTypeTestData() {
   checkForUpdates "${GENERATED_FILE}"
 }
 
+nitroSandbox() {
+  GENERATED_FILE="pkg/providers/instancetype/offering/zz_generated.nitro_sandbox.go"
+  go run hack/code/nitro_sandbox_gen/main.go --output "${GENERATED_FILE}"
+  checkForUpdates "${GENERATED_FILE}"
+}
+
 # checkForUpdates is a helper function that takes in a file and an optional ignore pattern
 # to determine if there is a diff between the previous iteration of the file and the newly generated data
 # If it fines a difference between the new and the old file and the ENABLE_GIT_PUSH environment variable is set,
@@ -109,4 +115,6 @@ echo "Updating VPC limits..."
 vpcLimits
 echo "Updating instance type data..."
 instanceTypeTestData
+echo "Updating Nitro Sandbox instance types..."
+nitroSandbox
 echo "Finished codegen"

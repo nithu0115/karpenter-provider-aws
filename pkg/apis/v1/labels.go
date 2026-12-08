@@ -65,9 +65,11 @@ func init() {
 		corev1.LabelWindowsBuild,
 		LabelPlacementGroupID,
 		LabelPlacementGroupPartition,
+		LabelNitroSandbox,
 	)
 
 	karpv1.WellKnownValuesForRequirements[LabelInstanceTenancy] = sets.New(string(ec2types.TenancyDedicated), string(ec2types.TenancyDefault))
+	karpv1.WellKnownValuesForRequirements[LabelNitroSandbox] = sets.New("true", "false")
 
 	karpv1.WellKnownResources.Insert(
 		ResourceAWSPodENI,
@@ -75,6 +77,7 @@ func init() {
 		ResourceAWSNeuronCore,
 		ResourceHabanaGaudi,
 		ResourceEFA,
+		ResourceNitroSandbox,
 	)
 }
 
@@ -143,6 +146,9 @@ var (
 	ResourceAWSPodENI          corev1.ResourceName = "vpc.amazonaws.com/pod-eni"
 	ResourcePrivateIPv4Address corev1.ResourceName = "vpc.amazonaws.com/PrivateIPv4Address"
 	ResourceEFA                corev1.ResourceName = "vpc.amazonaws.com/efa"
+	// ResourceNitroSandbox is the extended resource an EKS Nitro Sandbox node advertises, one per
+	// sandbox slot. The isolated-sandbox and confidential-sandbox RuntimeClasses add one per pod.
+	ResourceNitroSandbox corev1.ResourceName = "eks.amazonaws.com/nitro-sandbox"
 
 	LabelCapacityReservationID                = apis.Group + "/capacity-reservation-id"
 	LabelCapacityReservationType              = apis.Group + "/capacity-reservation-type"
@@ -176,6 +182,9 @@ var (
 	LabelTopologyZoneID = "topology.k8s.aws/zone-id"
 	// LabelNvidiaGPUPresent is set on NVIDIA GPU instance types. See designs/nvidia-gpu-present-label.md.
 	LabelNvidiaGPUPresent = "nvidia.com/gpu.present"
+	// LabelNitroSandbox is set to "true" on EKS Nitro Sandbox nodes by the pod-isolation AMI, and is the
+	// nodeSelector of the isolated-sandbox and confidential-sandbox RuntimeClasses.
+	LabelNitroSandbox = "eks.amazonaws.com/nitro-sandbox"
 
 	AnnotationEC2NodeClassHash               = apis.Group + "/ec2nodeclass-hash"
 	AnnotationClusterNameTaggedCompatability = apis.CompatibilityGroup + "/cluster-name-tagged"
