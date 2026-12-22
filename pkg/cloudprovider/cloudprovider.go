@@ -538,8 +538,12 @@ func (c *CloudProvider) instanceToNodeClaim(ctx context.Context, i *instance.Ins
 			}
 			return true
 		}
-		nodeClaim.Status.Capacity = lo.PickBy(instanceType.Capacity, resourceFilter)
-		nodeClaim.Status.Allocatable = lo.PickBy(instanceType.Allocatable(), resourceFilter)
+		capacity, allocatable := instanceType.Capacity, instanceType.Allocatable()
+		if originalNodeClaim != nil {
+			capacity, allocatable = launchedCapacity(instanceType, originalNodeClaim, i)
+		}
+		nodeClaim.Status.Capacity = lo.PickBy(capacity, resourceFilter)
+		nodeClaim.Status.Allocatable = lo.PickBy(allocatable, resourceFilter)
 	}
 	labels[corev1.LabelTopologyZone] = i.Zone
 	// Attempt to resolve the zoneID from the instance's EC2NodeClass' status condition.

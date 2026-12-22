@@ -123,6 +123,7 @@ func NewDefaultProvider(
 			ZonalshiftProvider:          zonalshiftProvider,
 		},
 		&PlacementGroupResolver{},
+		&NitroSandboxResolver{},
 	}
 	p.resolvers = append(p.resolvers, additionalResolvers...)
 	return p
@@ -169,8 +170,11 @@ func (p *DefaultProvider) InjectOfferings(
 		// Inject placement group requirements into instance type requirements so the scheduler
 		// can discover partition topology domains for TopologySpreadConstraints.
 		reqs := it.Requirements
-		if pg != nil {
+		nitroSandboxValue, nitroSandboxOK := NitroSandboxLabelValue(nodeClass, info)
+		if pg != nil || nitroSandboxOK {
 			reqs = scheduling.NewRequirements(it.Requirements.Values()...)
+		}
+		if pg != nil {
 			reqs.Add(scheduling.NewRequirement(v1.LabelPlacementGroupID, corev1.NodeSelectorOpIn, pg.ID))
 			if pg.Strategy == placementgroup.StrategyPartition && pg.PartitionCount > 0 {
 				partitions := make([]string, pg.PartitionCount)
@@ -179,6 +183,11 @@ func (p *DefaultProvider) InjectOfferings(
 				}
 				reqs.Add(scheduling.NewRequirement(v1.LabelPlacementGroupPartition, corev1.NodeSelectorOpIn, partitions...))
 			}
+		}
+		// Mirror the Nitro Sandbox label onto the instance type so the scheduler can match the
+		// RuntimeClass nodeSelector before any offering is considered.
+		if nitroSandboxOK {
+			reqs.Add(scheduling.NewRequirement(v1.LabelNitroSandbox, corev1.NodeSelectorOpIn, nitroSandboxValue))
 		}
 		its = append(its, &cloudprovider.InstanceType{
 			Name:         it.Name,
