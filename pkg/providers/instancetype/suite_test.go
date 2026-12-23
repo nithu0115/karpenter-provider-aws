@@ -284,6 +284,7 @@ var _ = Describe("InstanceTypeProvider", func() {
 			// Placement group labels are only present when a placement group is configured on the NodeClass
 			v1.LabelPlacementGroupID,
 			v1.LabelPlacementGroupPartition,
+			v1.LabelNitroSandbox,
 		)).UnsortedList(), lo.Keys(karpv1.NormalizedLabels)...)))
 
 		var pods []*corev1.Pod
@@ -350,6 +351,7 @@ var _ = Describe("InstanceTypeProvider", func() {
 					v1.LabelInstanceAcceleratorManufacturer,
 					v1.LabelPlacementGroupID,
 					v1.LabelPlacementGroupPartition,
+					v1.LabelNitroSandbox,
 					corev1.LabelWindowsBuild,
 				)).UnsortedList(), lo.Keys(karpv1.NormalizedLabels)...)))
 
@@ -410,6 +412,7 @@ var _ = Describe("InstanceTypeProvider", func() {
 			v1.LabelInstanceLocalNVME,
 			v1.LabelPlacementGroupID,
 			v1.LabelPlacementGroupPartition,
+			v1.LabelNitroSandbox,
 			corev1.LabelWindowsBuild,
 		)).UnsortedList(), lo.Keys(karpv1.NormalizedLabels)...)
 		Expect(lo.Keys(nodeSelector)).To(ContainElements(expectedLabels))
